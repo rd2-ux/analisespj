@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão PJ - V40</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #34495e;
+            --accent: #3498db;
+            --success: #27ae60;
+            --warning: #f1c40f;
+            --danger: #e74c3c;
+            --bg-registro: #e8f5e9;
+            --bg-email: #e3f2fd;
+            --bg-protocolo: #fce4ec;
+            --late-green: #27ae60;
+            --late-yellow: #f1c40f;
+            --late-red: #e74c3c;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            transition: background 0.3s;
+        }
+
+        body.cat-registro { background-color: var(--bg-registro); }
+        body.cat-email { background-color: var(--bg-email); }
+        body.cat-protocolos { background-color: var(--bg-protocolo); }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .category-menu {
+            display: flex;
+            background: var(--secondary);
+            padding: 5px 20px;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .cat-btn {
+            background: transparent;
+            color: rgba(255,255,255,0.6);
+            border: none;
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 10px;
+            border-bottom: 3px solid transparent;
+        }
+
+        .cat-btn.active {
+            color: white;
+            border-bottom: 3px solid white;
+        }
+
+        .container {
+            padding: 20px;
+            max-width: 100%;
+            margin: auto;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.7rem;
+            white-space: nowrap;
+        }
+
+        th, td {
+            padding: 6px 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+            border-right: 1px solid #eee;
+        }
+
+        th {
+            background-color: #f1f3f5;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .col-pequena {
+            width: 120px;
+            max-width: 120px;
+            white-space: normal;
+            text-align: center;
+        }
+
+        .col-cnpj {
+            min-width: 135px !important;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .status-badge {
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.65rem;
+            display: inline-block;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .status-novo { background-color: #f1c40f; color: #000; }
+        .status-retorno { background-color: #e74c3c; color: #fff; }
+        .status-analise { background-color: #ecf0f1; color: #7f8c8d; }
+
+        .dias-badge {
+            display: inline-block;
+            min-width: 36px;
+            text-align: center;
+            padding: 4px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .dias-green { background: var(--late-green); }
+        .dias-yellow { background: #d4ac0d; }
+        .dias-red { background: var(--late-red); }
+        .dias-neutral { background: #7f8c8d; }
+
+        .dashboard-summary {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .summary-box {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 12px 16px;
+            min-width: 150px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .chart-container {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            height: 320px;
+            padding: 40px 10px 40px 10px;
+            border-bottom: 2px solid #ddd;
+            min-width: 900px;
+        }
+
+        .chart-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+        }
+
+        .bars-wrapper {
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+            height: 240px;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .v-bar {
+            width: 22px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            border: 1px solid #ccc;
+            border-bottom: none;
+            border-radius: 2px 2px 0 0;
+        }
+
+        .bar-zero {
+            height: 0 !important;
+            min-height: 0 !important;
+            border: none !important;
+        }
+
+        .v-bar span {
+            position: absolute;
+            top: -18px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .user-label {
+            margin-top: 10px;
+            font-size: 0.65rem;
+            font-weight: bold;
+            color: #444;
+            text-align: center;
+            width: 100%;
+        }
+
+        .legend-dashboard {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .legend-box {
+            width: 15px;
+            height: 15px;
+            border: 1px solid #bbb;
+            border-radius: 3px;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        select, textarea, input {
+            padding: 3px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            font-size: 0.7rem;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 30px;
+        }
+    </style>
+</head>
+<body class="cat-registro">
+
+<header>
+    <h2 style="margin:0">Gestão PJ - <span id="current-view-title">SUPERVISOR</span></h2>
+    <select id="user-selector" onchange="switchUser()" style="width: 180px; font-weight: bold; padding: 5px;">
+        <option value="supervisor">SUPERVISOR</option>
+        <option value="ALINE">ALINE</option>
+        <option value="ANDREIA">ANDREIA</option>
+        <option value="EDUARDO">EDUARDO</option>
+        <option value="ERNANI">ERNANI</option>
+        <option value="HIRO">HIRO</option>
+        <option value="JULIA">JULIA</option>
+        <option value="JULIA H">JULIA H</option>
+        <option value="LIVIA">LIVIA</option>
+        <option value="RODRIGO">RODRIGO</option>
+        <option value="SABRINA">SABRINA</option>
+        <option value="JOSE">JOSE</option>
+    </select>
+</header>
+
+<div class="category-menu">
+    <button class="cat-btn active" id="btn-cat-REGISTRO" onclick="switchCategory('REGISTRO')">REGISTRO DE EMPRESAS</button>
+    <button class="cat-btn" id="btn-cat-PROTOCOLOS" onclick="switchCategory('PROTOCOLOS')">PROTOCOLOS</button>
+    <button class="cat-btn" id="btn-cat-EMAIL" onclick="switchCategory('EMAIL')">E-MAIL</button>
+</div>
+
+<div class="container">
+    <div id="view-supervisor">
+        <div style="margin-bottom: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
+            <button class="btn-primary" onclick="showSupTab('dist')">Distribuição</button>
+            <button class="btn-primary" style="background:#f39c12" onclick="showSupTab('dashboard')">📊 Dashboard</button>
+            <button class="btn-primary" style="background:#038118" onclick="showSupTab('import')">Importar Excel</button>
+            <button class="btn-primary" style="background:#6a1b9a" onclick="showSupTab('history')">Banco de Dados</button>
+        </div>
+
+        <div id="sup-dashboard-area" class="card hidden">
+            <h3 style="text-align:center; color:#333; margin-top:0">Demandas por Colaborador</h3>
+            <div id="dashboard-summary" class="dashboard-summary"></div>
+            <div id="dashboard-render" class="chart-container"></div>
+            <div class="legend-dashboard">
+                <div class="legend-item"><div class="legend-box" style="background:var(--bg-registro)"></div> Registro de Empresas</div>
+                <div class="legend-item"><div class="legend-box" style="background:var(--bg-email)"></div> E-mails</div>
+                <div class="legend-item"><div class="legend-box" style="background:var(--bg-protocolo)"></div> Protocolos</div>
+            </div>
+        </div>
+
+        <div id="sup-dist-area" class="card">
+            <h3 style="margin:0 0 15px 0">Painel de Distribuição</h3>
+            <div style="margin-bottom:10px; display:flex; gap:10px; align-items:center; flex-wrap: wrap;">
+                <select id="bulk-func-select" style="width: 150px;"></select>
+                <button class="btn-success" onclick="assignBulk()">Mandar Selecionados</button>
+                <button class="btn-danger" onclick="deleteBulk()">Excluir Selecionados</button>
+            </div>
+            <table id="table-dist">
+                <thead id="head-dist"></thead>
+                <tbody id="body-dist"></tbody>
+            </table>
+        </div>
+
+        <div id="sup-import-area" class="card hidden">
+            <h3>Importar Excel</h3>
+            <div style="margin-bottom: 12px; display:flex; gap:10px; flex-wrap:wrap;">
+                <button class="btn-success" onclick="downloadImportModel()">Baixar Modelo</button>
+            </div>
+            <textarea id="import-area" rows="10" placeholder="Cole aqui os dados da planilha..."></textarea>
+            <button class="btn-primary" style="margin-top:10px" onclick="processImport()">Processar</button>
+        </div>
+
+        <div id="sup-history-area" class="card hidden">
+            <div style="margin-bottom: 12px; display:flex; gap:10px; flex-wrap:wrap;">
+                <button class="btn-success" onclick="exportHistoryExcel()">Exportar Excel</button>
+                <button class="btn-danger" onclick="clearHistoryCategory()">Limpar Banco de Dados</button>
+            </div>
+
+            <table id="table-history">
+                <thead id="head-hist"></thead>
+                <tbody id="body-history"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="view-employee" class="view hidden">
+        <div class="card">
+            <h3>Minhas Demandas - <span id="emp-name-display" style="color:var(--accent)">---</span></h3>
+            <table id="table-emp">
+                <thead id="head-emp"></thead>
+                <tbody id="body-emp"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    const listaMestreFuncionarios = ['ALINE', 'ANDREIA', 'EDUARDO', 'ERNANI', 'HIRO', 'JULIA', 'JULIA H', 'LIVIA', 'RODRIGO', 'SABRINA', 'JOSE'];
+
+    let db = JSON.parse(localStorage.getItem('pj_db_final_v40')) || {
+        currentCategory: 'REGISTRO',
+        REGISTRO: [],
+        PROTOCOLOS: [],
+        EMAIL: [],
+        historico: { REGISTRO: [], PROTOCOLOS: [], EMAIL: [] },
+        funcionarios: listaMestreFuncionarios
+    };
+
+    function save() {
+        localStorage.setItem('pj_db_final_v40', JSON.stringify(db));
+    }
+
+    function parseDataBR(dataStr) {
+        if (!dataStr) return null;
+        const limpa = String(dataStr).trim();
+        const match = limpa.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+        if (!match) return null;
+
+        const dia = parseInt(match[1], 10);
+        const mes = parseInt(match[2], 10) - 1;
+        const ano = parseInt(match[3], 10);
+
+        const data = new Date(ano, mes, dia);
+        data.setHours(0, 0, 0, 0);
+
+        if (
+            data.getFullYear() !== ano ||
+            data.getMonth() !== mes ||
+            data.getDate() !== dia
+        ) {
+            return null;
+        }
+
+        return data;
+    }
+
+    function calcularDias(dataRec) {
+        const dataRecebimento = parseDataBR(dataRec);
+        if (!dataRecebimento) return '---';
+
+        const hoje = new Date();
+        hoje.setHours(0, 0, 0, 0);
+
+        const diffMs = hoje.getTime() - dataRecebimento.getTime();
+        const diffDias = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+        return diffDias < 0 ? 0 : diffDias;
+    }
+
+    function getDiasClass(valor) {
+        if (valor === '---' || valor === 'ANALISADO') return 'dias-neutral';
+        const n = Number(valor);
+        if (isNaN(n)) return 'dias-neutral';
+        if (n <= 5) return 'dias-green';
+        if (n <= 10) return 'dias-yellow';
+        return 'dias-red';
+    }
+
+    function formatDiasBadge(valor) {
+        const classe = getDiasClass(valor);
+        return `<span class="dias-badge ${classe}">${valor}</span>`;
+    }
+
+    function getHeaders(cat) {
+        if (cat === 'EMAIL') {
+            return ["FUNCIONÁRIO", "DATA DA RESPOSTA", "DATA DO RECEBIMENTO DA DEMANDA", "E-MAIL", "ASSUNTO", "STATUS", "OBSERVAÇÃO", "DIAS PARA SER ANALISADO"];
+        }
+        return ["FUNCIONÁRIO", "DATA CONCL.", "DATA REC.", "SOLICITAÇÃO", "ANÁLISES", "CNPJ", "RAZÃO SOCIAL", "ASSUNTO", "STATUS", "OBSERVAÇÃO", "DIAS"];
+    }
+
+    function updateImportPlaceholder() {
+        const area = document.getElementById('import-area');
+        const cat = db.currentCategory;
+        if (!area) return;
+
+        if (cat === 'EMAIL') {
+            area.placeholder = `Cole as colunas da aba E-MAIL nesta ordem:
+FUNCIONÁRIO | DATA DA RESPOSTA | DATA DO RECEBIMENTO DA DEMANDA | E-MAIL | ASSUNTO | STATUS | OBSERVAÇÃO`;
+        } else if (cat === 'REGISTRO') {
+            area.placeholder = `Cole as colunas da aba REGISTRO nesta ordem:
+FUNCIONÁRIO | DATA CONCL. | DATA REC. | SOLICITAÇÃO | ANÁLISES | CNPJ | RAZÃO SOCIAL | ASSUNTO | STATUS | OBSERVAÇÃO`;
+        } else if (cat === 'PROTOCOLOS') {
+            area.placeholder = `Cole as colunas da aba PROTOCOLOS nesta ordem:
+FUNCIONÁRIO | DATA CONCL. | DATA REC. | SOLICITAÇÃO | ANÁLISES | CNPJ | RAZÃO SOCIAL | ASSUNTO | STATUS | OBSERVAÇÃO`;
+        }
+    }
+
+    function downloadTextFile(content, filename, mimeType = 'text/plain;charset=utf-8;') {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    }
+
+    function downloadImportModel() {
+        const cat = db.currentCategory;
+        let content = '';
+        let filename = '';
+
+        if (cat === 'EMAIL') {
+            content =
+`FUNCIONÁRIO\tDATA DA RESPOSTA\tDATA DO RECEBIMENTO DA DEMANDA\tE-MAIL\tASSUNTO\tSTATUS\tOBSERVAÇÃO
+SELECIONAR\t\t15/04/2026\tempresa@exemplo.com\tSolicitação de retorno\tNovo\tAguardando análise`;
+            filename = 'modelo_importacao_email.tsv';
+        } else if (cat === 'PROTOCOLOS') {
+            content =
+`FUNCIONÁRIO\tDATA CONCL.\tDATA REC.\tSOLICITAÇÃO\tANÁLISES\tCNPJ\tRAZÃO SOCIAL\tASSUNTO\tSTATUS\tOBSERVAÇÃO
+SELECIONAR\t\t15/04/2026\tProtocolo inicial\t1\t12.345.678/0001-99\tEMPRESA TESTE LTDA\tAnálise de protocolo\tNovo\tSem observações`;
+            filename = 'modelo_importacao_protocolos.tsv';
+        } else {
+            content =
+`FUNCIONÁRIO\tDATA CONCL.\tDATA REC.\tSOLICITAÇÃO\tANÁLISES\tCNPJ\tRAZÃO SOCIAL\tASSUNTO\tSTATUS\tOBSERVAÇÃO
+SELECIONAR\t\t15/04/2026\tRegistro inicial\t1\t12.345.678/0001-99\tEMPRESA TESTE LTDA\tRegistro de empresa\tNovo\tSem observações`;
+            filename = 'modelo_importacao_registro.tsv';
+        }
+
+        downloadTextFile(content, filename, 'text/tab-separated-values;charset=utf-8;');
+    }
+
+    function updateDiasLine(input, id) {
+        const valor = input.value;
+        const dias = calcularDias(valor);
+
+        const item = db[db.currentCategory].find(x => x.id == id);
+        if (item) {
+            item.c2 = valor;
+            item.dias = dias;
+            save();
+        }
+
+        const celula = document.getElementById(`dias-val-${id}`);
+        if (celula) {
+            celula.innerHTML = formatDiasBadge(dias);
+        }
+
+        renderDashboard();
+    }
+
+    function processImport() {
+        const area = document.getElementById('import-area');
+        const text = area.value;
+
+        if (!text.trim()) {
+            alert("Cole os dados!");
+            return;
+        }
+
+        const rows = text.split('\n').filter(row => row.trim() !== '');
+        const cat = db.currentCategory;
+
+        rows.forEach((row, index) => {
+            const c = row.split('\t').map(v => (v || '').trim());
+
+            const primeiraCelula = (c[0] || '').toUpperCase();
+            if (
+                primeiraCelula.includes('FUNCION') ||
+                primeiraCelula.includes('DATA') ||
+                primeiraCelula.includes('E-MAIL') ||
+                primeiraCelula.includes('EMAIL')
+            ) {
+                return;
+            }
+
+            if (cat === 'EMAIL') {
+                const dataRecebimento = c[2] || '';
+
+                db[cat].push({
+                    id: Date.now() + Math.random() + index,
+                    func: 'SELECIONAR',
+                    responsavel: 'supervisor',
+                    c1: c[1] || '',
+                    c2: dataRecebimento,
+                    c3: c[3] || '',
+                    c4: '',
+                    c5: '',
+                    c6: '',
+                    c7: c[4] || '',
+                    status: c[5] || 'Novo',
+                    obs: c[6] || '',
+                    dias: calcularDias(dataRecebimento)
+                });
+
+            } else if (cat === 'REGISTRO' || cat === 'PROTOCOLOS') {
+                const dataRecebimento = c[2] || '';
+
+                db[cat].push({
+                    id: Date.now() + Math.random() + index,
+                    func: 'SELECIONAR',
+                    responsavel: 'supervisor',
+                    c1: c[1] || '',
+                    c2: dataRecebimento,
+                    c3: c[3] || '',
+                    c4: c[4] || '',
+                    c5: c[5] || '',
+                    c6: c[6] || '',
+                    c7: c[7] || '',
+                    status: c[8] || 'Novo',
+                    obs: c[9] || '',
+                    dias: calcularDias(dataRecebimento)
+                });
+            }
+        });
+
+        save();
+        area.value = '';
+        refreshUI();
+        showSupTab('dist');
+        alert("Importação concluída com sucesso.");
+    }
+
+    function renderDashboard() {
+        const container = document.getElementById('dashboard-render');
+        const summary = document.getElementById('dashboard-summary');
+        container.innerHTML = '';
+        summary.innerHTML = '';
+
+        let maxVal = 1;
+
+        const stats = db.funcionarios.map(f => {
+            const r = db.REGISTRO.filter(i => i.responsavel === f).length;
+            const m = db.EMAIL.filter(i => i.responsavel === f).length;
+            const p = db.PROTOCOLOS.filter(i => i.responsavel === f).length;
+            const total = r + m + p;
+
+            maxVal = Math.max(maxVal, r, m, p);
+
+            return { name: f, r, m, p, total };
+        }).sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
+
+        const todosAtivos = [...db.REGISTRO, ...db.EMAIL, ...db.PROTOCOLOS];
+        const atrasadas = todosAtivos.filter(i => typeof i.dias === 'number' && i.dias > 10).length;
+
+        summary.innerHTML = `
+            <div class="summary-box">Total em aberto: ${todosAtivos.length}</div>
+            <div class="summary-box">Atrasadas: ${atrasadas}</div>
+            <div class="summary-box">Colaboradores: ${db.funcionarios.length}</div>
+        `;
+
+        stats.forEach(s => {
+            const hR = s.r === 0 ? 0 : (s.r / maxVal) * 100;
+            const hM = s.m === 0 ? 0 : (s.m / maxVal) * 100;
+            const hP = s.p === 0 ? 0 : (s.p / maxVal) * 100;
+
+            container.innerHTML += `
+                <div class="chart-group">
+                    <div class="bars-wrapper">
+                        <div class="v-bar ${s.r === 0 ? 'bar-zero' : ''}" style="height:${hR}%; background:var(--bg-registro)">
+                            <span>${s.r > 0 ? s.r : ''}</span>
+                        </div>
+                        <div class="v-bar ${s.m === 0 ? 'bar-zero' : ''}" style="height:${hM}%; background:var(--bg-email)">
+                            <span>${s.m > 0 ? s.m : ''}</span>
+                        </div>
+                        <div class="v-bar ${s.p === 0 ? 'bar-zero' : ''}" style="height:${hP}%; background:var(--bg-protocolo)">
+                            <span>${s.p > 0 ? s.p : ''}</span>
+                        </div>
+                    </div>
+                    <div class="user-label">${s.name}<br>Total: ${s.total}</div>
+                </div>
+            `;
+        });
+    }
+
+    function renderHistory() {
+        const cat = db.currentCategory;
+        const body = document.getElementById('body-history');
+        body.innerHTML = '';
+
+        const headers = getHeaders(cat);
+        document.getElementById('head-hist').innerHTML = `<tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr>`;
+
+        if (cat === 'EMAIL') {
+            db.historico[cat].forEach(i => {
+                body.innerHTML += `
+                    <tr>
+                        <td>${i.func}</td>
+                        <td>${i.c1}</td>
+                        <td>${i.c2}</td>
+                        <td>${i.c3}</td>
+                        <td>${i.c7}</td>
+                        <td>${i.status}</td>
+                        <td>${i.obs}</td>
+                        <td>${formatDiasBadge(i.dias)}</td>
+                    </tr>
+                `;
+            });
+        } else {
+            db.historico[cat].forEach(i => {
+                body.innerHTML += `
+                    <tr>
+                        <td>${i.func}</td>
+                        <td>${i.c1}</td>
+                        <td>${i.c2}</td>
+                        <td>${i.c3}</td>
+                        <td>${i.c4}</td>
+                        <td>${i.c5}</td>
+                        <td>${i.c6}</td>
+                        <td>${i.c7}</td>
+                        <td>${i.status}</td>
+                        <td>${i.obs}</td>
+                        <td>${formatDiasBadge(i.dias)}</td>
+                    </tr>
+                `;
+            });
+        }
+    }
+
+    function escapeHtml(text) {
+        if (text === null || text === undefined) return '';
+        return String(text)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function exportHistoryExcel() {
+        const cat = db.currentCategory;
+        const dados = db.historico[cat] || [];
+
+        if (!dados.length) {
+            alert('Não há dados no Banco de Dados para exportar.');
+            return;
+        }
+
+        const tituloCategoria =
+            cat === 'REGISTRO' ? 'Registro de Empresas' :
+            cat === 'PROTOCOLOS' ? 'Protocolos' :
+            'Email';
+
+        let html = `
+            <html xmlns:o="urn:schemas-microsoft-com:office:office"
+                  xmlns:x="urn:schemas-microsoft-com:office:excel"
+                  xmlns="http://www.w3.org/TR/REC-html40">
+            <head>
+                <meta charset="UTF-8">
+                <style>
+                    table { border-collapse: collapse; width: 100%; }
+                    th, td { border: 1px solid #999; padding: 6px; font-size: 12px; }
+                    th { background: #d9eaf7; font-weight: bold; }
+                    .title { font-size: 16px; font-weight: bold; background: #2c3e50; color: white; }
+                </style>
+            </head>
+            <body>
+                <table>
+        `;
+
+        if (cat === 'EMAIL') {
+            html += `
+                <tr>
+                    <th colspan="8" class="title">Banco de Dados - ${escapeHtml(tituloCategoria)}</th>
+                </tr>
+                <tr>
+                    <th>FUNCIONÁRIO</th>
+                    <th>DATA DA RESPOSTA</th>
+                    <th>DATA DO RECEBIMENTO DA DEMANDA</th>
+                    <th>E-MAIL</th>
+                    <th>ASSUNTO</th>
+                    <th>STATUS</th>
+                    <th>OBSERVAÇÃO</th>
+                    <th>DIAS PARA SER ANALISADO</th>
+                </tr>
+            `;
+
+            dados.forEach(i => {
+                html += `
+                    <tr>
+                        <td>${escapeHtml(i.func)}</td>
+                        <td>${escapeHtml(i.c1)}</td>
+                        <td>${escapeHtml(i.c2)}</td>
+                        <td>${escapeHtml(i.c3)}</td>
+                        <td>${escapeHtml(i.c7)}</td>
+                        <td>${escapeHtml(i.status)}</td>
+                        <td>${escapeHtml(i.obs)}</td>
+                        <td>${escapeHtml(i.dias)}</td>
+                    </tr>
+                `;
+            });
+        } else {
+            html += `
+                <tr>
+                    <th colspan="11" class="title">Banco de Dados - ${escapeHtml(tituloCategoria)}</th>
+                </tr>
+                <tr>
+                    <th>FUNCIONÁRIO</th>
+                    <th>DATA CONCL.</th>
+                    <th>DATA REC.</th>
+                    <th>SOLICITAÇÃO</th>
+                    <th>ANÁLISES</th>
+                    <th>CNPJ</th>
+                    <th>RAZÃO SOCIAL</th>
+                    <th>ASSUNTO</th>
+                    <th>STATUS</th>
+                    <th>OBSERVAÇÃO</th>
+                    <th>DIAS</th>
+                </tr>
+            `;
+
+            dados.forEach(i => {
+                html += `
+                    <tr>
+                        <td>${escapeHtml(i.func)}</td>
+                        <td>${escapeHtml(i.c1)}</td>
+                        <td>${escapeHtml(i.c2)}</td>
+                        <td>${escapeHtml(i.c3)}</td>
+                        <td>${escapeHtml(i.c4)}</td>
+                        <td>${escapeHtml(i.c5)}</td>
+                        <td>${escapeHtml(i.c6)}</td>
+                        <td>${escapeHtml(i.c7)}</td>
+                        <td>${escapeHtml(i.status)}</td>
+                        <td>${escapeHtml(i.obs)}</td>
+                        <td>${escapeHtml(i.dias)}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        html += `
+                </table>
+            </body>
+            </html>
+        `;
+
+        const blob = new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+
+        const hoje = new Date();
+        const dataArquivo =
+            String(hoje.getDate()).padStart(2, '0') + '-' +
+            String(hoje.getMonth() + 1).padStart(2, '0') + '-' +
+            hoje.getFullYear();
+
+        const nomeArquivo = `banco_de_dados_${cat.toLowerCase()}_${dataArquivo}.xls`;
+
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = nomeArquivo;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        URL.revokeObjectURL(url);
+    }
+
+    function clearHistoryCategory() {
+        const cat = db.currentCategory;
+
+        if (!db.historico[cat] || db.historico[cat].length === 0) {
+            alert('Não há dados para limpar nesta categoria.');
+            return;
+        }
+
+        const nomeCat =
+            cat === 'REGISTRO' ? 'REGISTRO DE EMPRESAS' :
+            cat === 'PROTOCOLOS' ? 'PROTOCOLOS' :
+            'E-MAIL';
+
+        if (confirm(`Deseja realmente limpar o Banco de Dados da categoria ${nomeCat}?`)) {
+            db.historico[cat] = [];
+            save();
+            refreshUI();
+            alert('Banco de Dados limpo com sucesso.');
+        }
+    }
+
+    function refreshUI() {
+        const user = document.getElementById('user-selector').value;
+        const cat = db.currentCategory;
+        const headers = getHeaders(cat);
+
+        document.getElementById('bulk-func-select').innerHTML =
+            '<option value="SELECIONAR">Mandar para...</option>' +
+            db.funcionarios.map(f => `<option value="${f}">${f}</option>`).join('');
+
+        document.getElementById('current-view-title').innerText = user === 'supervisor' ? 'SUPERVISOR' : user;
+
+        if (user === 'supervisor') {
+            document.getElementById('head-dist').innerHTML = `
+                <tr>
+                    <th><input type="checkbox" onclick="document.querySelectorAll('input[name=bulk-check]').forEach(c => c.checked = this.checked)"></th>
+                    ${headers.map(h => `<th>${h}</th>`).join('')}
+                    <th>ENVIAR</th>
+                </tr>
+            `;
+
+            const body = document.getElementById('body-dist');
+            body.innerHTML = '';
+
+            db[cat]
+                .filter(i => i.responsavel === 'supervisor')
+                .sort((a, b) => {
+                    const da = typeof a.dias === 'number' ? a.dias : -1;
+                    const dbb = typeof b.dias === 'number' ? b.dias : -1;
+                    return dbb - da;
+                })
+                .forEach(i => {
+                    const sStyle = i.status === 'Novo'
+                        ? 'status-novo'
+                        : (i.status.includes('Retorno') ? 'status-retorno' : 'status-analise');
+
+                    if (cat === 'EMAIL') {
+                        body.innerHTML += `
+                            <tr>
+                                <td><input type="checkbox" name="bulk-check" value="${i.id}"></td>
+                                <td>${i.func}</td>
+                                <td class="col-pequena"><input type="text" id="sup-date1-${i.id}" value="${i.c1}"></td>
+                                <td class="col-pequena"><input type="text" id="sup-date2-${i.id}" value="${i.c2}" onchange="updateDiasLine(this, '${i.id}')"></td>
+                                <td><input type="text" id="sup-email-${i.id}" value="${i.c3}" style="min-width:220px"></td>
+                                <td><input type="text" id="sup-assunto-${i.id}" value="${i.c7}" style="min-width:180px"></td>
+                                <td><span class="status-badge ${sStyle}">${i.status}</span></td>
+                                <td><textarea id="sup-obs-${i.id}">${i.obs}</textarea></td>
+                                <td id="dias-val-${i.id}">${formatDiasBadge(i.dias)}</td>
+                                <td>
+                                    <select id="sel-${i.id}">
+                                        <option value="SELECIONAR">SELECIONAR</option>
+                                        ${db.funcionarios.map(f => `<option value="${f}">${f}</option>`).join('')}
+                                    </select>
+                                    <button class="btn-success" onclick="assignItem('${i.id}')">OK</button>
+                                </td>
+                            </tr>
+                        `;
+                    } else {
+                        body.innerHTML += `
+                            <tr>
+                                <td><input type="checkbox" name="bulk-check" value="${i.id}"></td>
+                                <td>${i.func}</td>
+                                <td class="col-pequena"><input type="text" id="sup-date1-${i.id}" value="${i.c1}"></td>
+                                <td class="col-pequena"><input type="text" id="sup-date2-${i.id}" value="${i.c2}" onchange="updateDiasLine(this, '${i.id}')"></td>
+                                <td class="col-pequena">${i.c3}</td>
+                                <td><input type="text" id="sup-anal-${i.id}" value="${i.c4}" style="width:40px"></td>
+                                <td class="col-cnpj"><input type="text" id="sup-cnpj-${i.id}" value="${i.c5}"></td>
+                                <td><input type="text" id="sup-razao-${i.id}" value="${i.c6}" style="min-width:180px"></td>
+                                <td>${i.c7}</td>
+                                <td><span class="status-badge ${sStyle}">${i.status}</span></td>
+                                <td><textarea id="sup-obs-${i.id}">${i.obs}</textarea></td>
+                                <td id="dias-val-${i.id}">${formatDiasBadge(i.dias)}</td>
+                                <td>
+                                    <select id="sel-${i.id}">
+                                        <option value="SELECIONAR">SELECIONAR</option>
+                                        ${db.funcionarios.map(f => `<option value="${f}">${f}</option>`).join('')}
+                                    </select>
+                                    <button class="btn-success" onclick="assignItem('${i.id}')">OK</button>
+                                </td>
+                            </tr>
+                        `;
+                    }
+                });
+        } else {
+            document.getElementById('head-emp').innerHTML = `<tr>${headers.map(h => `<th>${h}</th>`).join('')}<th>AÇÃO</th></tr>`;
+
+            const body = document.getElementById('body-emp');
+            body.innerHTML = '';
+
+            db[cat]
+                .filter(i => i.responsavel === user)
+                .sort((a, b) => {
+                    const da = typeof a.dias === 'number' ? a.dias : -1;
+                    const dbb = typeof b.dias === 'number' ? b.dias : -1;
+                    return dbb - da;
+                })
+                .forEach(i => {
+                    let opts = cat === 'REGISTRO'
+                        ? `<option value="Em Análise" ${i.status === 'Em Análise' ? 'selected' : ''}>Em Análise</option><option value="REGISTRADA">REGISTRADA</option><option value="COM PENDÊNCIA">COM PENDÊNCIA</option><option value="Retorno">RETORNAR</option>`
+                        : (cat === 'PROTOCOLOS'
+                            ? `<option value="Em Análise" ${i.status === 'Em Análise' ? 'selected' : ''}>Em Análise</option><option value="CONCLUÍDO">CONCLUÍDO</option><option value="COM PENDÊNCIA">COM PENDÊNCIA</option><option value="Retorno">RETORNAR</option>`
+                            : `<option value="Em Análise" ${i.status === 'Em Análise' ? 'selected' : ''}>Em Análise</option><option value="RESPONDIDO">RESPONDIDO</option><option value="Retorno">RETORNAR</option>`);
+
+                    if (cat === 'EMAIL') {
+                        body.innerHTML += `
+                            <tr>
+                                <td>${i.func}</td>
+                                <td class="col-pequena"><input type="text" id="emp-date1-${i.id}" value="${i.c1}"></td>
+                                <td class="col-pequena"><input type="text" id="emp-date2-${i.id}" value="${i.c2}"></td>
+                                <td><input type="text" id="emp-email-${i.id}" value="${i.c3}" style="min-width:220px"></td>
+                                <td><input type="text" id="emp-assunto-${i.id}" value="${i.c7}" style="min-width:180px"></td>
+                                <td class="col-status"><select id="stat-${i.id}">${opts}</select></td>
+                                <td><textarea id="obs-${i.id}">${i.obs}</textarea></td>
+                                <td>${formatDiasBadge(i.dias)}</td>
+                                <td><button class="btn-success" onclick="updateItem('${i.id}')">Salvar</button></td>
+                            </tr>
+                        `;
+                    } else {
+                        body.innerHTML += `
+                            <tr>
+                                <td>${i.func}</td>
+                                <td class="col-pequena"><input type="text" id="emp-date1-${i.id}" value="${i.c1}"></td>
+                                <td class="col-pequena"><input type="text" id="emp-date2-${i.id}" value="${i.c2}"></td>
+                                <td class="col-pequena">${i.c3}</td>
+                                <td><input type="text" id="emp-anal-${i.id}" value="${i.c4}" style="width:40px"></td>
+                                <td><input type="text" id="emp-cnpj-${i.id}" value="${i.c5}"></td>
+                                <td><input type="text" id="emp-razao-${i.id}" value="${i.c6}" style="min-width:180px"></td>
+                                <td>${i.c7}</td>
+                                <td class="col-status"><select id="stat-${i.id}">${opts}</select></td>
+                                <td><textarea id="obs-${i.id}">${i.obs}</textarea></td>
+                                <td>${formatDiasBadge(i.dias)}</td>
+                                <td><button class="btn-success" onclick="updateItem('${i.id}')">Salvar</button></td>
+                            </tr>
+                        `;
+                    }
+                });
+        }
+
+        renderHistory();
+        renderDashboard();
+    }
+
+    function switchUser() {
+        const user = document.getElementById('user-selector').value;
+
+        document.getElementById('view-supervisor').classList.toggle('hidden', user !== 'supervisor');
+        document.getElementById('view-employee').classList.toggle('hidden', user === 'supervisor');
+
+        if (user !== 'supervisor') {
+            document.getElementById('emp-name-display').innerText = user;
+        }
+
+        refreshUI();
+    }
+
+    function showSupTab(tab) {
+        ['sup-dist-area', 'sup-dashboard-area', 'sup-import-area', 'sup-history-area'].forEach(id => {
+            document.getElementById(id).classList.add('hidden');
+        });
+
+        document.getElementById(`sup-${tab}-area`).classList.remove('hidden');
+
+        if (tab === 'dashboard') {
+            renderDashboard();
+        }
+
+        if (tab === 'import') {
+            updateImportPlaceholder();
+        }
+    }
+
+    function switchCategory(cat) {
+        db.currentCategory = cat;
+        save();
+
+        document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('btn-cat-' + cat).classList.add('active');
+        document.body.className = 'cat-' + cat.toLowerCase();
+
+        updateImportPlaceholder();
+        refreshUI();
+    }
+
+    function assignItem(id) {
+        const u = document.getElementById(`sel-${id}`).value;
+        if (u === 'SELECIONAR') return;
+
+        const cat = db.currentCategory;
+        const it = db[cat].find(x => x.id == id);
+
+        it.func = u;
+        it.responsavel = u;
+        it.status = 'Em Análise';
+        it.c1 = document.getElementById(`sup-date1-${id}`).value;
+        it.c2 = document.getElementById(`sup-date2-${id}`).value;
+        it.obs = document.getElementById(`sup-obs-${id}`).value;
+        it.dias = calcularDias(it.c2);
+
+        if (cat === 'EMAIL') {
+            it.c3 = document.getElementById(`sup-email-${id}`).value;
+            it.c7 = document.getElementById(`sup-assunto-${id}`).value;
+        } else {
+            it.c4 = document.getElementById(`sup-anal-${id}`).value;
+            it.c5 = document.getElementById(`sup-cnpj-${id}`).value;
+            it.c6 = document.getElementById(`sup-razao-${id}`).value;
+        }
+
+        save();
+        refreshUI();
+    }
+
+    function assignBulk() {
+        const cat = db.currentCategory;
+        const target = document.getElementById('bulk-func-select').value;
+        const boxes = document.querySelectorAll('input[name="bulk-check"]:checked');
+
+        if (target === 'SELECIONAR' || boxes.length === 0) {
+            return alert("Selecione colaborador!");
+        }
+
+        boxes.forEach(cb => {
+            const it = db[cat].find(x => x.id == cb.value);
+            if (it) {
+                it.func = target;
+                it.responsavel = target;
+                it.status = 'Em Análise';
+                it.c1 = document.getElementById(`sup-date1-${it.id}`).value;
+                it.c2 = document.getElementById(`sup-date2-${it.id}`).value;
+                it.obs = document.getElementById(`sup-obs-${it.id}`).value;
+                it.dias = calcularDias(it.c2);
+
+                if (cat === 'EMAIL') {
+                    it.c3 = document.getElementById(`sup-email-${it.id}`).value;
+                    it.c7 = document.getElementById(`sup-assunto-${it.id}`).value;
+                } else {
+                    it.c4 = document.getElementById(`sup-anal-${it.id}`).value;
+                    it.c5 = document.getElementById(`sup-cnpj-${it.id}`).value;
+                    it.c6 = document.getElementById(`sup-razao-${it.id}`).value;
+                }
+            }
+        });
+
+        save();
+        refreshUI();
+    }
+
+    function deleteBulk() {
+        const boxes = document.querySelectorAll('input[name="bulk-check"]:checked');
+
+        if (confirm("Excluir?")) {
+            const ids = Array.from(boxes).map(b => parseFloat(b.value));
+            db[db.currentCategory] = db[db.currentCategory].filter(i => !ids.includes(i.id));
+            save();
+            refreshUI();
+        }
+    }
+
+    function updateItem(id) {
+        const cat = db.currentCategory;
+        const idx = db[cat].findIndex(i => i.id == id);
+        const item = db[cat][idx];
+        const newStatus = document.getElementById(`stat-${id}`).value;
+
+        item.c1 = document.getElementById(`emp-date1-${id}`).value;
+        item.c2 = document.getElementById(`emp-date2-${id}`).value;
+        item.obs = document.getElementById(`obs-${id}`).value;
+        item.dias = calcularDias(item.c2);
+
+        if (cat === 'EMAIL') {
+            item.c3 = document.getElementById(`emp-email-${id}`).value;
+            item.c7 = document.getElementById(`emp-assunto-${id}`).value;
+        } else {
+            item.c4 = document.getElementById(`emp-anal-${id}`).value;
+            item.c5 = document.getElementById(`emp-cnpj-${id}`).value;
+            item.c6 = document.getElementById(`emp-razao-${id}`).value;
+        }
+
+        if (['REGISTRADA', 'CONCLUÍDO', 'COM PENDÊNCIA', 'RESPONDIDO'].includes(newStatus)) {
+            item.c1 = new Date().toLocaleDateString('pt-BR');
+            item.status = newStatus;
+            item.dias = 'ANALISADO';
+            db.historico[cat].push({ ...item });
+            db[cat].splice(idx, 1);
+        } else if (newStatus === 'Retorno') {
+            item.responsavel = 'supervisor';
+            item.status = 'Retorno ' + document.getElementById('user-selector').value;
+            item.func = 'SELECIONAR';
+        } else {
+            item.status = newStatus;
+        }
+
+        save();
+        refreshUI();
+    }
+
+    switchCategory(db.currentCategory || 'REGISTRO');
+    switchUser();
+</script>
+
+</body>
+</html>
